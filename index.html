@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LANGFLASH</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-indigo-50 min-h-screen">
+<header class="bg-indigo-600 text-white p-4"><h1 class="text-2xl font-black">LANG<span class="text-yellow-300">FLASH</span></h1><p class="text-xs">Apprends plusieurs langues</p></header>
+<div class="flex gap-2 p-3 overflow-x-auto" id="langs"></div>
+<div class="p-4">
+<div id="card" onclick="flip()" class="bg-white rounded-3xl shadow-lg p-8 text-center min-h-[220px] flex flex-col justify-center cursor-pointer">
+<p id="cat" class="text-xs text-gray-400"></p>
+<h2 id="word" class="text-4xl font-black my-3"></h2>
+<p id="hint" class="text-gray-500 text-sm">Appuie pour voir la traduction</p>
+</div>
+<div class="flex gap-2 mt-4">
+<button onclick="speak()" class="flex-1 bg-yellow-400 font-bold py-3 rounded-xl">🔊 Écouter</button>
+<button onclick="next()" class="flex-1 bg-indigo-600 text-white font-bold py-3 rounded-xl">Suivant ➜</button>
+</div>
+<div class="bg-white rounded-2xl p-4 mt-4 shadow">
+<h3 class="font-bold">Quiz : <span id="qword"></span> = ?</h3>
+<div id="choices" class="grid grid-cols-2 gap-2 mt-3"></div>
+<p id="score" class="text-sm mt-3 font-bold">Score : 0</p>
+</div></div>
+<script>
+const DATA={
+"🇬🇧 Anglais":{code:"en-US",words:[["Bonjour","Hello"],["Merci","Thank you"],["Maison","House"],["Eau","Water"],["Ami","Friend"],["Manger","To eat"],["Amour","Love"],["École","School"],["Travail","Work"],["Demain","Tomorrow"]]},
+"🇪🇸 Espagnol":{code:"es-ES",words:[["Bonjour","Hola"],["Merci","Gracias"],["Maison","Casa"],["Eau","Agua"],["Ami","Amigo"],["Manger","Comer"],["Amour","Amor"],["École","Escuela"],["Travail","Trabajo"],["Demain","Mañana"]]},
+"🇵🇹 Portugais":{code:"pt-PT",words:[["Bonjour","Olá"],["Merci","Obrigado"],["Maison","Casa"],["Eau","Água"],["Ami","Amigo"],["Manger","Comer"],["Amour","Amor"],["École","Escola"],["Travail","Trabalho"],["Demain","Amanhã"]]},
+"🇩🇪 Allemand":{code:"de-DE",words:[["Bonjour","Hallo"],["Merci","Danke"],["Maison","Haus"],["Eau","Wasser"],["Ami","Freund"],["Manger","Essen"],["Amour","Liebe"],["École","Schule"],["Travail","Arbeit"],["Demain","Morgen"]]},
+"🇸🇦 Arabe":{code:"ar-SA",words:[["Bonjour","مرحبا"],["Merci","شكرا"],["Maison","بيت"],["Eau","ماء"],["Ami","صديق"],["Manger","يأكل"],["Amour","حب"],["École","مدرسة"],["Travail","عمل"],["Demain","غدا"]]}
+};
+let lang="🇬🇧 Anglais",i=0,flipped=false,score=0;
+function renderLangs(){document.getElementById('langs').innerHTML=Object.keys(DATA).map(l=>`<button onclick="setLang('${l}')" class="px-4 py-2 rounded-full whitespace-nowrap font-bold ${l===lang?'bg-indigo-600 text-white':'bg-white'}">${l}</button>`).join('')}
+function setLang(l){lang=l;i=0;renderLangs();show()}
+function show(){flipped=false;let w=DATA[lang].words[i];document.getElementById('cat').innerText=lang+" • "+(i+1)+"/"+DATA[lang].words.length;document.getElementById('word').innerText=w[0];document.getElementById('hint').innerText="Appuie pour voir la traduction";quiz()}
+function flip(){let w=DATA[lang].words[i];flipped=!flipped;document.getElementById('word').innerText=flipped?w[1]:w[0];document.getElementById('hint').innerText=flipped?w[0]:"Appuie pour voir la traduction"}
+function next(){i=(i+1)%DATA[lang].words.length;show()}
+function speak(){let u=new SpeechSynthesisUtterance(DATA[lang].words[i][1]);u.lang=DATA[lang].code;speechSynthesis.speak(u)}
+function quiz(){let words=DATA[lang].words;let w=words[i];document.getElementById('qword').innerText=w[0];let opts=[w[1]];while(opts.length<4){let r=words[Math.floor(Math.random()*words.length)][1];if(!opts.includes(r))opts.push(r)}opts.sort(()=>Math.random()-.5);document.getElementById('choices').innerHTML=opts.map(o=>`<button onclick="answer('${o}','${w[1]}',this)" class="bg-indigo-50 py-3 rounded-xl font-bold">${o}</button>`).join('')}
+function answer(o,good,btn){if(o===good){score++;btn.className="bg-green-500 text-white py-3 rounded-xl font-bold";setTimeout(next,700)}else{btn.className="bg-red-500 text-white py-3 rounded-xl font-bold"}document.getElementById('score').innerText="Score : "+score}
+renderLangs();show();
+</script></body></html>
