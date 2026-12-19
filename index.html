@@ -1,40 +1,60 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LANGFLASH</title><script src="https://cdn.tailwindcss.com"></script></head>
-<body class="bg-indigo-50 min-h-screen">
-<header class="bg-indigo-600 text-white p-4"><h1 class="text-2xl font-black">LANG<span class="text-yellow-300">FLASH</span></h1><p class="text-xs">Apprends plusieurs langues</p></header>
-<div class="flex gap-2 p-3 overflow-x-auto" id="langs"></div>
-<div class="p-4">
-<div id="card" onclick="flip()" class="bg-white rounded-3xl shadow-lg p-8 text-center min-h-[220px] flex flex-col justify-center cursor-pointer">
-<p id="cat" class="text-xs text-gray-400"></p>
-<h2 id="word" class="text-4xl font-black my-3"></h2>
-<p id="hint" class="text-gray-500 text-sm">Appuie pour voir la traduction</p>
+<title>LINGUAGO</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#0a1633;color:#fff;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px}
+.logo{font-weight:900;font-size:22px}.logo span{color:#facc15}
+.btnTop{background:#facc15;border:0;padding:10px 16px;border-radius:999px;font-weight:bold}
+.hero{padding:20px 20px 10px}.hero h1{font-size:38px;line-height:1.1;margin:10px 0}.hero h1 span{color:#facc15}
+.hero p{color:#cbd5e1;line-height:1.5}.badge{background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px}
+.cardLang{background:#12245c;border:1px solid #ffffff22;border-radius:20px;padding:20px;cursor:pointer}
+.flag{font-size:42px}.cardLang h3{margin:10px 0 4px;font-size:20px}.cardLang p{color:#94a3b8;margin:0;font-size:13px}
+.level{color:#facc15;font-size:12px;font-weight:bold;margin-top:10px}
+#lesson{display:none;padding:20px}
+.card{background:#12245c;border-radius:24px;padding:32px;text-align:center;min-height:220px;border:1px solid #ffffff22}
+#word{font-size:42px;margin:16px 0}#cat,#hint{color:#94a3b8}
+.row{display:flex;gap:8px;margin-top:16px}.btn{flex:1;border:0;padding:14px;border-radius:12px;font-weight:bold;font-size:16px}
+.yellow{background:#facc15}.dark{background:#1e3a8a;color:#fff}
+.quiz{background:#12245c;border-radius:16px;padding:16px;margin-top:16px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.choice{border:0;background:#0a1633;color:#fff;padding:14px;border-radius:12px;font-weight:bold}
+.good{background:#22c55e!important}.bad{background:#ef4444!important}
+.back{background:none;border:0;color:#facc15;font-weight:bold;font-size:16px;padding:0}
+</style></head>
+<body>
+<div id="home">
+<div class="top"><div class="logo">LINGUA<span>GO</span></div><button class="btnTop">Commencer</button></div>
+<div class="hero"><span class="badge">✨ 5 langues • Gratuit</span>
+<h1>Apprends une langue.<br><span>Ouvre le monde.</span></h1>
+<p>Des leçons courtes, des quiz et la prononciation audio pour progresser chaque jour, à ton rythme.</p></div>
+<div class="grid" id="grid"></div>
 </div>
-<div class="flex gap-2 mt-4">
-<button onclick="speak()" class="flex-1 bg-yellow-400 font-bold py-3 rounded-xl">🔊 Écouter</button>
-<button onclick="next()" class="flex-1 bg-indigo-600 text-white font-bold py-3 rounded-xl">Suivant ➜</button>
+<div id="lesson">
+<button class="back" onclick="goHome()">← Retour aux langues</button>
+<h2 id="title"></h2>
+<div class="card" onclick="flip()"><div id="cat"></div><h2 id="word"></h2><div id="hint">Appuie pour voir la traduction</div></div>
+<div class="row"><button class="btn yellow" onclick="speak()">🔊 Écouter</button><button class="btn dark" onclick="next()">Suivant ➜</button></div>
+<div class="quiz"><b>Quiz : <span id="qword"></span> = ?</b><div id="choices"></div><p><b id="score">Score : 0</b></p></div>
 </div>
-<div class="bg-white rounded-2xl p-4 mt-4 shadow">
-<h3 class="font-bold">Quiz : <span id="qword"></span> = ?</h3>
-<div id="choices" class="grid grid-cols-2 gap-2 mt-3"></div>
-<p id="score" class="text-sm mt-3 font-bold">Score : 0</p>
-</div></div>
 <script>
 const DATA={
-"🇬🇧 Anglais":{code:"en-US",words:[["Bonjour","Hello"],["Merci","Thank you"],["Maison","House"],["Eau","Water"],["Ami","Friend"],["Manger","To eat"],["Amour","Love"],["École","School"],["Travail","Work"],["Demain","Tomorrow"]]},
-"🇪🇸 Espagnol":{code:"es-ES",words:[["Bonjour","Hola"],["Merci","Gracias"],["Maison","Casa"],["Eau","Agua"],["Ami","Amigo"],["Manger","Comer"],["Amour","Amor"],["École","Escuela"],["Travail","Trabajo"],["Demain","Mañana"]]},
-"🇵🇹 Portugais":{code:"pt-PT",words:[["Bonjour","Olá"],["Merci","Obrigado"],["Maison","Casa"],["Eau","Água"],["Ami","Amigo"],["Manger","Comer"],["Amour","Amor"],["École","Escola"],["Travail","Trabalho"],["Demain","Amanhã"]]},
-"🇩🇪 Allemand":{code:"de-DE",words:[["Bonjour","Hallo"],["Merci","Danke"],["Maison","Haus"],["Eau","Wasser"],["Ami","Freund"],["Manger","Essen"],["Amour","Liebe"],["École","Schule"],["Travail","Arbeit"],["Demain","Morgen"]]},
-"🇸🇦 Arabe":{code:"ar-SA",words:[["Bonjour","مرحبا"],["Merci","شكرا"],["Maison","بيت"],["Eau","ماء"],["Ami","صديق"],["Manger","يأكل"],["Amour","حب"],["École","مدرسة"],["Travail","عمل"],["Demain","غدا"]]}
+"Anglais":{flag:"🇬🇧",sub:"English • Le plus parlé",code:"en-US",words:[["Bonjour","Hello"],["Merci","Thank you"],["Maison","House"],["Eau","Water"],["Ami","Friend"],["Manger","To eat"],["Amour","Love"],["École","School"],["Travail","Work"],["Demain","Tomorrow"],["Chat","Cat"],["Chien","Dog"],["Rouge","Red"],["Bleu","Blue"],["Grand","Big"]]},
+"Espagnol":{flag:"🇪🇸",sub:"Español • Facile à débuter",code:"es-ES",words:[["Bonjour","Hola"],["Merci","Gracias"],["Maison","Casa"],["Eau","Agua"],["Ami","Amigo"],["Manger","Comer"],["Amour","Amor"],["École","Escuela"],["Travail","Trabajo"],["Demain","Mañana"],["Chat","Gato"],["Chien","Perro"],["Rouge","Rojo"],["Bleu","Azul"],["Grand","Grande"]]},
+"Allemand":{flag:"🇩🇪",sub:"Deutsch • Pour le travail",code:"de-DE",words:[["Bonjour","Hallo"],["Merci","Danke"],["Maison","Haus"],["Eau","Wasser"],["Ami","Freund"],["Manger","Essen"],["Amour","Liebe"],["École","Schule"],["Travail","Arbeit"],["Demain","Morgen"],["Chat","Katze"],["Chien","Hund"],["Rouge","Rot"],["Bleu","Blau"],["Grand","Groß"]]},
+"Portugais":{flag:"🇵🇹",sub:"Português • Brésil & Portugal",code:"pt-PT",words:[["Bonjour","Olá"],["Merci","Obrigado"],["Maison","Casa"],["Eau","Água"],["Ami","Amigo"],["Manger","Comer"],["Amour","Amor"],["École","Escola"],["Travail","Trabalho"],["Demain","Amanhã"],["Chat","Gato"],["Chien","Cão"],["Rouge","Vermelho"],["Bleu","Azul"],["Grand","Grande"]]},
+"Arabe":{flag:"🇸🇦",sub:"العربية • Très demandé",code:"ar-SA",words:[["Bonjour","مرحبا"],["Merci","شكرا"],["Maison","بيت"],["Eau","ماء"],["Ami","صديق"],["Manger","يأكل"],["Amour","حب"],["École","مدرسة"],["Travail","عمل"],["Demain","غدا"],["Chat","قط"],["Chien","كلب"],["Rouge","أحمر"],["Bleu","أزرق"],["Grand","كبير"]]},
+"Français":{flag:"🇫🇷",sub:"Français • Pour débutants",code:"fr-FR",words:[["Hello","Bonjour"],["Thank you","Merci"],["House","Maison"],["Water","Eau"],["Friend","Ami"],["To eat","Manger"],["Love","Amour"],["School","École"],["Work","Travail"],["Tomorrow","Demain"],["Cat","Chat"],["Dog","Chien"],["Red","Rouge"],["Blue","Bleu"],["Big","Grand"]]}
 };
-let lang="🇬🇧 Anglais",i=0,flipped=false,score=0;
-function renderLangs(){document.getElementById('langs').innerHTML=Object.keys(DATA).map(l=>`<button onclick="setLang('${l}')" class="px-4 py-2 rounded-full whitespace-nowrap font-bold ${l===lang?'bg-indigo-600 text-white':'bg-white'}">${l}</button>`).join('')}
-function setLang(l){lang=l;i=0;renderLangs();show()}
-function show(){flipped=false;let w=DATA[lang].words[i];document.getElementById('cat').innerText=lang+" • "+(i+1)+"/"+DATA[lang].words.length;document.getElementById('word').innerText=w[0];document.getElementById('hint').innerText="Appuie pour voir la traduction";quiz()}
-function flip(){let w=DATA[lang].words[i];flipped=!flipped;document.getElementById('word').innerText=flipped?w[1]:w[0];document.getElementById('hint').innerText=flipped?w[0]:"Appuie pour voir la traduction"}
+let lang="Anglais",i=0,flipped=false,score=0;
+grid.innerHTML=Object.keys(DATA).map(l=>`<div class="cardLang" onclick="openLang('${l}')"><div class="flag">${DATA[l].flag}</div><h3>${l}</h3><p>${DATA[l].sub}</p><div class="level">● Débutant • ${DATA[l].words.length} mots</div></div>`).join('');
+function openLang(l){lang=l;i=0;home.style.display='none';lesson.style.display='block';title.innerText=DATA[l].flag+" "+l;show()}
+function goHome(){lesson.style.display='none';home.style.display='block'}
+function show(){flipped=false;let w=DATA[lang].words[i];cat.innerText=(i+1)+"/"+DATA[lang].words.length;word.innerText=w[0];hint.innerText="Appuie pour voir la traduction";quiz()}
+function flip(){let w=DATA[lang].words[i];flipped=!flipped;word.innerText=flipped?w[1]:w[0];hint.innerText=flipped?w[0]:"Appuie pour voir la traduction"}
 function next(){i=(i+1)%DATA[lang].words.length;show()}
 function speak(){let u=new SpeechSynthesisUtterance(DATA[lang].words[i][1]);u.lang=DATA[lang].code;speechSynthesis.speak(u)}
-function quiz(){let words=DATA[lang].words;let w=words[i];document.getElementById('qword').innerText=w[0];let opts=[w[1]];while(opts.length<4){let r=words[Math.floor(Math.random()*words.length)][1];if(!opts.includes(r))opts.push(r)}opts.sort(()=>Math.random()-.5);document.getElementById('choices').innerHTML=opts.map(o=>`<button onclick="answer('${o}','${w[1]}',this)" class="bg-indigo-50 py-3 rounded-xl font-bold">${o}</button>`).join('')}
-function answer(o,good,btn){if(o===good){score++;btn.className="bg-green-500 text-white py-3 rounded-xl font-bold";setTimeout(next,700)}else{btn.className="bg-red-500 text-white py-3 rounded-xl font-bold"}document.getElementById('score').innerText="Score : "+score}
-renderLangs();show();
+function quiz(){let ws=DATA[lang].words,w=ws[i];qword.innerText=w[0];let o=[w[1]];while(o.length<4){let r=ws[Math.floor(Math.random()*ws.length)][1];if(!o.includes(r))o.push(r)}o.sort(()=>Math.random()-.5);choices.innerHTML=o.map(x=>`<button class="choice" onclick="ans('${x}','${w[1]}',this)">${x}</button>`).join('')}
+function ans(o,g,b){if(o===g){score++;b.classList.add('good');setTimeout(next,700)}else b.classList.add('bad');document.getElementById('score').innerText="Score : "+score}
 </script></body></html>
